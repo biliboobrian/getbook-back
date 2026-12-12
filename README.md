@@ -42,3 +42,20 @@ pip install -r requirements-dev.txt
 pytest
 SEARXNG_URL=http://localhost:8080 uvicorn app.main:app --reload
 ```
+
+## CI : image Docker Hub
+
+Le workflow [.github/workflows/docker.yml](.github/workflows/docker.yml) lance les tests puis construit l'image de l'API (amd64 + arm64) et la pousse sur Docker Hub sous `<DOCKERHUB_USERNAME>/getbook-api`. SearXNG utilise l'image officielle `searxng/searxng`.
+
+- push sur `main` → tags `latest` et `sha-xxxxxxx`
+- tag `v1.2.3` → tags `1.2.3` et `1.2`
+- pull request → tests + build seul, sans push
+
+À configurer dans *Settings → Secrets and variables → Actions* :
+
+| Type     | Nom                  | Valeur                                 |
+|----------|----------------------|----------------------------------------|
+| Variable | `DOCKERHUB_USERNAME` | ton nom d'utilisateur Docker Hub       |
+| Secret   | `DOCKERHUB_TOKEN`    | access token Docker Hub (Read & Write) |
+
+Pour utiliser l'image publiée au lieu de la construire, remplacer `build: ./api` par `image: <user>/getbook-api:latest` dans `docker-compose.yml`.
