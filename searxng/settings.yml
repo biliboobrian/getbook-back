@@ -1,0 +1,18 @@
+# Voir https://docs.searxng.org/admin/settings/index.html
+use_default_settings: true
+
+general:
+  instance_name: "getbook"
+
+server:
+  # Surchargé par la variable d'environnement SEARXNG_SECRET
+  secret_key: "overridden-by-env"
+  limiter: false        # instance privée, accédée uniquement par l'API
+  image_proxy: false
+
+search:
+  safe_search: 0
+  default_lang: "fr"
+  formats:
+    - html
+    - json              # indispensable pour l'API
