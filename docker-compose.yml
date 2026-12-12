@@ -20,5 +20,9 @@ services:
     environment:
       SEARXNG_URL: http://searxng:8080
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+      RATE_LIMIT: ${RATE_LIMIT:-30}
+      RATE_WINDOW: ${RATE_WINDOW:-60}
+      # IP du reverse proxy / tunnel autorisées à fournir X-Forwarded-For
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     ports:
       - "${API_PORT:-8000}:8000"

@@ -2,10 +2,11 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
+from .ratelimit import rate_limit
 from .schemas import SearchResponse
 from .searx import SearxError, searx_search
 
@@ -36,7 +37,7 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/api/search", response_model=SearchResponse)
+@app.get("/api/search", response_model=SearchResponse, dependencies=[Depends(rate_limit)])
 async def search(
     request: Request,
     q: Annotated[str, Query(min_length=1, max_length=500)],

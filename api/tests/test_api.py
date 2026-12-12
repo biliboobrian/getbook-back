@@ -51,3 +51,17 @@ def test_search_upstream_error():
 def test_search_requires_query():
     with TestClient(app) as c:
         assert c.get("/api/search").status_code == 422
+
+
+def test_rate_limit():
+    from app.ratelimit import limiter
+
+    old = limiter.limit
+    limiter.limit, limiter.hits = 2, type(limiter.hits)(limiter.hits.default_factory)
+    try:
+        c = make_client(lambda req: httpx.Response(200, json=SEARX_PAYLOAD))
+        codes = [c.get("/api/search", params={"q": "x"}).status_code for _ in range(3)]
+        assert codes == [200, 200, 429]
+    finally:
+        limiter.limit = old
+        limiter.hits.clear()

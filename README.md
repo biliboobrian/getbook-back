@@ -30,8 +30,19 @@ Documentation interactive : http://localhost:8000/docs
 | `SEARXNG_SECRET`  | Clé secrète SearXNG (obligatoire)               |
 | `ALLOWED_ORIGINS` | Origines CORS autorisées, séparées par `,`      |
 | `API_PORT`        | Port exposé de l'API (8000)                     |
+| `RATE_LIMIT` / `RATE_WINDOW` | Recherches max par IP par fenêtre (30 / 60 s, `0` = désactivé) |
+| `FORWARDED_ALLOW_IPS` | IP du reverse proxy / tunnel autorisées à transmettre `X-Forwarded-For` |
 
 SearXNG se configure dans `searxng/settings.yml` (le format `json` doit rester activé).
+
+## Exposition publique (front sur GitHub Pages)
+
+Le front est servi par GitHub Pages (`https://biliboobrian.github.io/getbook-front/`) et appelle cette API depuis le navigateur. Il faut donc :
+
+1. **HTTPS avec un nom de domaine** devant l'API (navigateur : pas de HTTP ni d'IP locale depuis une page HTTPS). Options : Cloudflare Tunnel, Tailscale Funnel, ou Caddy + Let's Encrypt.
+2. `ALLOWED_ORIGINS` contenant `https://biliboobrian.github.io`.
+3. `FORWARDED_ALLOW_IPS` réglé sur l'IP du proxy/tunnel, pour que la limite de requêtes s'applique à l'IP réelle des visiteurs.
+4. Dans le dépôt getbook-front, la variable GitHub `VITE_API_URL` = URL publique de l'API.
 
 ## Développement de l'API sans Docker
 
